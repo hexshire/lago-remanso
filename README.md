@@ -1,0 +1,46 @@
+# Lago Remanso
+
+Juego de pesca tranquilo en un lago de montaña en 3D. Lanzás desde el muelle, esperás la picada y le ganás al pez en una barra donde tenés que mantenerlo dentro de tu zona. El lago cambia con la hora, el clima y las estaciones, y cada especie tiene su momento.
+
+**Jugar:** https://hexshire.github.io/lago-remanso/
+
+## Cómo se juega
+
+1. **Lanzá:** mantené apretado (click o Espacio) para cargar el lance y soltá. Con el mouse apuntás a izquierda o derecha. Cuanto más lejos tirás, más profundo es el agua y más raros son los peces.
+2. **Clavá el anzuelo:** cuando aparece el **!** sobre la boya, hacé click enseguida. Si tardás, el pez se va.
+3. **Peleá:** mantené apretado para subir la zona verde y soltá para que baje. Mantené al pez adentro hasta llenar el medidor. Si nunca sale de la zona, la pesca es **perfecta** y sube la calidad.
+4. **Vendé y mejorá:** lo que pescás va a la nevera. Vendelo y comprá cañas, accesorios y carnada en la tienda.
+
+| Control | Qué hace |
+|---|---|
+| Mantener click o Espacio | Cargar el lance / subir la zona verde |
+| Mouse o ← → | Apuntar |
+| Click o Espacio con el **!** | Clavar el anzuelo |
+| N / T / B | Nevera, tienda y bitácora |
+| C | Cambiar carnada |
+| H | Cómo se juega |
+| Esc | Cerrar el panel |
+
+En celular, mantené el dedo apretado sobre el lago.
+
+## Qué tiene
+
+- **Lago en 3D** con reflejo real del cielo, los árboles y las montañas, ondas que se mueven, sombras y espuma en la orilla.
+- **Ciclo de día y noche** de las 06:00 a las 02:00: amanecer, atardecer, estrellas, luna, el farol del muelle y la cabaña con la luz encendida.
+- **Clima:** despejado, nublado y lluvia con gotas sobre el agua. En invierno nieva.
+- **Cuatro estaciones** de cinco días cada una, que cambian el paisaje: flores en primavera, hojas naranjas en otoño, nieve y árboles pelados en invierno.
+- **18 especies** con su zona (orilla, aguas medias, aguas profundas), su horario, su estación y su clima, más alguna bota vieja o una botella con nota. Algunas brillan de noche y hay una leyenda que solo pica con lluvia y a pescadores de nivel 6.
+- **Minijuego de pesca** con cinco formas de moverse según el pez (calmo, mixto, nervioso, de fondo y de superficie), cofres con premios y calidad común, fina o excelente.
+- **Progreso:** cuatro cañas que llegan más lejos y agrandan la zona, accesorios (cascabel, boya de corcho, imán de tesoros, anzuelo afilado), dos carnadas, niveles del 1 al 10 y una bitácora con pistas de cada especie.
+- **Sonido sintetizado:** agua, pájaros, grillos, lluvia y una música suave que se arma sola.
+- La partida se guarda sola en el navegador.
+
+## Técnica
+
+Todo está en un solo `index.html` con [Three.js](https://threejs.org/) r128. El terreno, los árboles, los peces y los sonidos se generan por código: no hay imágenes ni audios externos. El agua usa un render del reflejo a una textura con un plano de recorte oblicuo, y un mapa de profundidad para el color de la orilla.
+
+Para jugarlo local, abrí `index.html` en el navegador (necesita internet para cargar Three.js y las fuentes).
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
