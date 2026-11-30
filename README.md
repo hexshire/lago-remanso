@@ -16,8 +16,9 @@ Juego de pesca tranquilo en un lago de montaña en 3D. Lanzás desde el muelle, 
 Con el equipo de mosca de la tienda (después cambiás de caña con la tecla M):
 
 1. **Falsos lances:** mantené apretado y la caña va y viene; cada ida y vuelta suma línea. Soltá cuando el marcador llega a la zona verde y la mosca se posa suave. Si soltás fuera de tiempo, cae de golpe y espanta a los peces. Si seguís de más, la línea se enreda.
-2. **Deriva:** la mosca flota y se mueve con el agua. Mirá la sombra del pez: si solo la mira y tirás, se asusta. Esperá el **!**.
-3. **Pelea:** la zona es más chica pero más ágil, el pez sale más rápido y la calidad sube más.
+2. **Recogé a tirones:** cada toque (click o Espacio) es un tirón que acerca la mosca. Con tirones parejos, ni muy rápidos ni muy lentos, un pez empieza a seguirla y ves su sombra detrás. Si recogés muy rápido se asusta; si parás mucho pierde interés. Si la mosca llega al muelle sin picada, volvés a lanzar.
+3. **Clavá:** cuando la muerde aparece el **!**; el siguiente toque clava el anzuelo.
+4. **Pelea:** la zona es más chica pero más ágil, el pez sale más rápido y la calidad sube más.
 
 Tres especies solo pican con mosca: el tímalo, la trucha marrón y la trucha dorada.
 
@@ -42,9 +43,9 @@ En celular, mantené el dedo apretado sobre el lago.
 - **Cuatro estaciones** de cinco días cada una, que cambian el paisaje: flores en primavera, hojas naranjas en otoño, nieve y árboles pelados en invierno.
 - **21 especies** con su zona (orilla, aguas medias, aguas profundas), su horario, su estación y su clima, más alguna bota vieja o una botella con nota. Algunas brillan de noche y hay una leyenda que solo pica con lluvia y a pescadores de nivel 6.
 - **Minijuego de pesca** con cinco formas de moverse según el pez (calmo, mixto, nervioso, de fondo y de superficie), cofres con premios y calidad común, fina o excelente.
-- **Pesca con mosca:** lance con ritmo, mosca que deriva, peces que suben a mirarla y especies propias.
+- **Pesca con mosca:** falsos lances con ritmo, recogida a tirones, peces que siguen la mosca y especies propias.
 - **Progreso:** cuatro cañas que llegan más lejos y agrandan la zona, equipo de mosca, accesorios (cascabel, boya de corcho, imán de tesoros, anzuelo afilado), dos carnadas, niveles del 1 al 10 y una bitácora con pistas de cada especie.
-- **Sonido sintetizado:** agua, pájaros, grillos, lluvia y una música suave que se arma sola.
+- **Sonido sintetizado:** agua, lluvia, grillos, una música suave que se arma sola y pájaros con ocho cantos distintos que suenan de un lado u otro: coro al amanecer, menos al mediodía, casi nada en invierno o con lluvia, y una lechuza de noche.
 - La partida se guarda sola en el navegador.
 
 ## Técnica

@@ -1051,9 +1051,9 @@ function drawItem(ctx,id,L,o){const sp=SP[id];if(sp)drawFish(ctx,sp,L,o);else dr
 function paintCanvas(cv,id,cssW,cssH,scale=.84,o={}){const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cssW,cssH);x.translate(cssW/2,cssH/2+(SP[id]&&SP[id].look.sail?cssH*.1:0));drawItem(x,id,cssW*scale*(SP[id]&&SP[id].look.sail?.82:1),o);}
 const texCache={};
-fishShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.85),new THREE.MeshBasicMaterial({map:canvasTex(256,128,(x)=>{x.translate(128,64);drawFish(x,SP.trucha,220,{silhouette:true,silColor:'#000000'});}),
-  color:lin('#06161b'),transparent:true,opacity:0,depthWrite:false}));
-fishShadow.rotation.x=-Math.PI/2;fishShadow.visible=false;scene.add(fishShadow);
+const shadowTex=[0,1].map(f=>canvasTex(256,128,(x)=>{x.translate(128,64);if(f)x.scale(-1,1);x.save();x.scale(1.05,1.16);drawFish(x,SP.trucha,220,{silhouette:true,silColor:'rgba(214,246,240,.6)'});x.restore();drawFish(x,SP.trucha,220,{silhouette:true,silColor:'#06181c'});}));
+fishShadow=new THREE.Sprite(new THREE.SpriteMaterial({map:shadowTex[0],transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}));
+fishShadow.scale.set(1.5,.75,1);fishShadow.renderOrder=5;fishShadow.visible=false;scene.add(fishShadow);
 function itemTexture(id,flip){const key=id+(flip?'_f':'');if(texCache[key])return texCache[key];const t=canvasTex(256,128,(x)=>{x.translate(128,64);if(flip)x.scale(-1,1);const sail=SP[id]&&SP[id].look.sail;if(sail)x.translate(0,12);drawItem(x,id,sail?190:230);});texCache[key]=t;return t;}
 
 /* ============================================================
@@ -1068,13 +1068,16 @@ function audioStart(){
   A.master=c.createGain();A.master.gain.value=S.sound?.9:0;A.master.connect(c.destination);
   A.sfx=c.createGain();A.sfx.gain.value=.8;A.sfx.connect(A.master);
   A.amb=c.createGain();A.amb.gain.value=1;A.amb.connect(A.master);
+  A.birdBus=c.createGain();A.birdBus.gain.value=1;A.birdBus.connect(A.amb);
+  {const bd=c.createDelay(.6);bd.delayTime.value=.19;const bf=c.createGain();bf.gain.value=.22;const bl=c.createBiquadFilter();bl.type='lowpass';bl.frequency.value=3200;const bw=c.createGain();bw.gain.value=.35;
+   A.birdBus.connect(bd);bd.connect(bl);bl.connect(bf);bf.connect(bd);bl.connect(bw);bw.connect(A.amb);}
   A.mus=c.createGain();A.mus.gain.value=S.music?.55:0;A.mus.connect(A.master);
   const dl=c.createDelay(1.2);dl.delayTime.value=.45;const fb=c.createGain();fb.gain.value=.35;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;
   A.musIn=c.createGain();A.musIn.connect(A.mus);A.musIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(A.mus);
   const len=c.sampleRate*2;const wb=c.createBuffer(1,len,c.sampleRate);const wd=wb.getChannelData(0);for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;A.white=wb;
   const bb=c.createBuffer(1,len,c.sampleRate);const bd=bb.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;bd[i]=l*3.5;}
   A.water=loopNoise(bb,'lowpass',520,.05);A.rain=loopNoise(wb,'bandpass',1500,0);A.wind=loopNoise(bb,'lowpass',260,.02);
-  A.nextBird=c.currentTime+2;A.nextCricket=c.currentTime+1;A.nextNote=c.currentTime+1;A.nextBass=c.currentTime+.5;A.bassI=0;
+  A.nextBird=c.currentTime+.8;A.nextCricket=c.currentTime+1;A.nextNote=c.currentTime+1;A.nextBass=c.currentTime+.5;A.bassI=0;
 }
 function loopNoise(buf,type,freq,g){const c=A.ctx;const s=c.createBufferSource();s.buffer=buf;s.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const gn=c.createGain();gn.gain.value=g;s.connect(f);f.connect(gn);gn.connect(A.amb);s.start();return {f,g:gn};}
 function tone(freq,dur,o={}){if(!A.ctx)return;const c=A.ctx,t=c.currentTime+(o.when||0);const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(freq,t);
@@ -1097,6 +1100,32 @@ const SFX={
   splash(){noiseHit(.4,{freq:1600,to:380,vol:.16});},
   ui(){tone(660,.05,{vol:.05});}
 };
+function birdVoice(pan,dist){const c=A.ctx;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=lerp(9000,3200,dist);const g=c.createGain();g.gain.value=lerp(1.25,.4,dist);lp.connect(g);
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(A.birdBus);}else g.connect(A.birdBus);return lp;}
+function bnote(d,t,f0,f1,dur,vol,type,vib){const c=A.ctx;const o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+  if(vib){const l=c.createOscillator();l.frequency.value=vib[0];const lg=c.createGain();lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05);}
+  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.015,dur*.3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05);}
+const BIRDS={
+  trill(d,t){const n=6+Math.floor(Math.random()*9);let f=rand(3200,4800),tt=t,st=rand(.055,.075);for(let i=0;i<n;i++){bnote(d,tt,f*1.08,f*.92,st*.8,.07);tt+=st;st*=.94;f*=rand(.98,1.03);}return tt-t;},
+  whistle(d,t){const r=2+Math.floor(Math.random()*2),f=rand(2300,3000);for(let i=0;i<r;i++)bnote(d,t+i*.45,f,f*.72,.32,.08,'sine',[6,25]);return r*.45;},
+  feebee(d,t){const f=rand(3600,4200);bnote(d,t,f,f*.99,.32,.07);bnote(d,t+.42,f*.84,f*.82,.38,.065);return .8;},
+  chatter(d,t){const n=3+Math.floor(Math.random()*5);let tt=t;for(let i=0;i<n;i++){const f=rand(4500,6500);bnote(d,tt,f,f*rand(.6,.8),.035,.055,'triangle');tt+=rand(.08,.2);}return tt-t;},
+  warble(d,t){let tt=t;const n=5+Math.floor(Math.random()*6);for(let i=0;i<n;i++){const f=rand(2200,4200),du=rand(.06,.14);bnote(d,tt,f,f*rand(.75,1.35),du,.06,'sine',[rand(25,45),rand(80,200)]);tt+=du+rand(.01,.05);}return tt-t;},
+  coo(d,t){const f=rand(420,520);[[0,.28],[.38,.5],[1,.3],[1.4,.3]].forEach(([o,du],i)=>bnote(d,t+o,f*(i===1?1.06:1),f*.92,du,.08,'sine',[5,4]));return 1.8;},
+  drum(d,t){const c=A.ctx,n=14+Math.floor(Math.random()*8);for(let i=0;i<n;i++){const s=c.createBufferSource();s.buffer=A.white;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=2;
+    const g=c.createGain(),tt=t+i*.045;g.gain.setValueAtTime(.14*(1-i/n*.5),tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.03);s.connect(f);f.connect(g);g.connect(d);s.start(tt,Math.random());s.stop(tt+.05);}return n*.045;},
+  owl(d,t){bnote(d,t,390,370,.35,.07);bnote(d,t+.55,400,360,.8,.08,'sine',[4,6]);return 1.4;}
+};
+function scheduleBirds(t){
+  const h=(S.min/60)%24,sIdx=season(),rainy=W.rain>.3;let gap,pool;
+  if(ENV.night>.6){gap=rand(14,30);pool=(!rainy&&sIdx!==3)?['owl']:[];}
+  else{const dawn=h<9.5?1:h>17.5?.6:0;gap=lerp(rand(2.5,6),rand(.7,2.2),dawn);pool=['trill','whistle','feebee','chatter','warble','trill','chatter'];
+    if(h<10)pool.push('coo','coo');if(Math.random()<.25)pool.push('drum');
+    if(sIdx===0)gap*=.8;if(sIdx===3){gap*=2.6;pool=['feebee','chatter'];}if(rainy){gap*=3;pool=['chatter'];}}
+  A.nextBird=t+gap;if(!pool.length)return;
+  const kind=pick(pool);const dur=BIRDS[kind](birdVoice(rand(-.85,.85),Math.random()),t+.05);
+  if(!['owl','drum','coo'].includes(kind)&&Math.random()<.35)BIRDS[kind](birdVoice(rand(-.85,.85),Math.random()),t+.05+dur+rand(.3,.9));
+}
 const PENTA=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99,880];
 const BASS=[146.83,123.47,98,110];
 function updateAudio(){
@@ -1106,7 +1135,7 @@ function updateAudio(){
   A.water.g.gain.setTargetAtTime(.045+.015*Math.sin(t*.4),t,.5);
   A.rain.g.gain.setTargetAtTime(sn?raining*.02:raining*.13,t,.8);
   A.wind.g.gain.setTargetAtTime(.015+W.cloud*.025+(sn?raining*.04:0),t,.8);
-  if(t>A.nextBird){A.nextBird=t+rand(2.5,7);if(night<.3&&raining<.3&&!sn&&G.mode==='play'){const base=rand(2600,4200),n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)tone(base*rand(.9,1.1),.08,{to:base*rand(1.2,1.5),vol:.025,when:i*.11});}}
+  if(t>A.nextBird)scheduleBirds(t);
   if(t>A.nextCricket){A.nextCricket=t+rand(.7,1.3);if(night>.6&&raining<.3&&season()!==3){for(let i=0;i<3;i++)tone(4300,.03,{vol:.011,when:i*.055});}}
   if(t>A.nextBass){A.nextBass=t+4.8;tone(BASS[A.bassI%4],4.6,{vol:.035,attack:1.2,dest:A.musIn});tone(BASS[A.bassI%4]*1.5,4.6,{vol:.018,attack:1.5,dest:A.musIn});A.bassI++;}
   if(t>A.nextNote){A.nextNote=t+(night>.5?.9:.6);if(Math.random()<(night>.5?.32:.42)){const f=PENTA[Math.floor(Math.random()*PENTA.length)];tone(f,1.6,{vol:.045,attack:.02,dest:A.musIn});tone(f*2,.9,{type:'triangle',vol:.012,attack:.02,dest:A.musIn});}}
@@ -1216,7 +1245,7 @@ function land(){
   if(F.bubbleBonus)toast('Cayó justo en las burbujas.');
 }
 function bite(){
-  fishShadow.visible=false;
+  fishShadow.visible=false;if(F.isFly){const d=Math.hypot(PLAYER_POS.x-F.target.x,PLAYER_POS.z-F.target.z);F.dist=d;F.zone=zoneFor(d);}
   F.catchId=pickCatch();F.biteLeft=(F.isFly?.75:.95)*(S.acc==='cascabel'?2:1);setState('bite');SFX.bite();addRipple(bob.x,bob.z,1.3);splash(bob.x,.02,bob.z,10,.7);G.shake=.25;
   $('#marker').hidden=false;
 }
@@ -1243,33 +1272,44 @@ function flyLand(){
   else{splash(F.target.x,.02,F.target.z,16,.9);addRipple(F.target.x,F.target.z,1.1);SFX.plop();
     if(!S.tips.flyslap){S.tips.flyslap=1;toast('La mosca cayó de golpe y espantó a los peces. Soltá con el marcador en la zona verde.',4500);}else toast('Cayó de golpe.',1600);}
   F.bubbleBonus=!!(G.bubble&&Math.hypot(G.bubble.x-F.target.x,G.bubble.z-F.target.z)<3.2);F.baitUsed=null;
-  const a=rand(0,6.283);F.drift=V3(Math.cos(a)*.22,0,Math.sin(a)*.22);F.driftLeft=16;F.flyT=0;F.inspecting=0;
-  let take=rand(3,10);if(!soft)take*=1.7;if(F.bubbleBonus)take*=.5;if(isRainy())take*=.85;if(!soft&&Math.random()<.35)take=99;
-  F.takeAt=take;F.insp=[];const ni=Math.random()<.7?1+Math.floor(Math.random()*2):0;
-  for(let i=0;i<ni;i++){const ti=take-rand(1.8,3.2)*(i+1);if(ti>1.4)F.insp.push(ti);}F.insp.sort((x,y)=>x-y);
-  F.shadowDir=rand(0,6.283);F.idleRip=1;setState('waiting');
-  if(soft&&!S.tips.flysoft){S.tips.flysoft=1;toast('Posada suave. Mirá el agua: si un pez solo mira la mosca, no tires. Esperá el <b>!</b>.',5000);}
+  F.flyT=0;F.lastStrip=-9;F.strips=0;F.lurch=0;F.attr=soft?.25:0;F.follow=-1;F.noFish=Math.random()<(soft?.25:.55);F.rhythm='';F.shadowDir=0;
+  setState('waiting');
+  if(!S.tips.strip){S.tips.strip=1;toast('Ahora recogé a tirones: tocá en ritmo, ni muy rápido ni muy lento. Cuando un pez la muerde aparece el <b>!</b>: tocá para clavar.',6500);}
 }
-function flyDrift(dt,t){
-  F.flyT+=dt;F.driftLeft-=dt;F.target.addScaledVector(F.drift,dt);
-  if(lakeE(F.target.x,F.target.z)>.95)F.drift.multiplyScalar(-1);
-  F.inspecting=Math.max(0,F.inspecting-dt);
-  if(F.insp.length&&F.flyT>=F.insp[0]){F.insp.shift();F.inspecting=.9;addRipple(F.target.x+.3,F.target.z+.2,.32);noiseHit(.25,{freq:700,vol:.05});}
-  F.idleRip-=dt;if(F.idleRip<=0){F.idleRip=rand(2.5,3.5);addRipple(F.target.x,F.target.z,.12);}
-  const ev=F.insp.length?F.insp[0]:F.takeAt;const lead=ev-F.flyT;let sh=0,sd=3;
-  if(F.inspecting>0){sh=.8;sd=lerp(1.8,.45,F.inspecting/.9);}
-  else if(lead<2.4&&lead>0){sh=smooth(2.4,1.1,lead)*.8;sd=lerp(.45,3.4,lead/2.4);}
-  fishShadow.visible=sh>.01;
-  if(sh>.01){const a=F.shadowDir+Math.sin(t*.7)*.35;fishShadow.material.opacity=sh*(.45+.55*ENV.light);
-    fishShadow.position.set(F.target.x+Math.cos(a)*sd,.012,F.target.z+Math.sin(a)*sd);fishShadow.rotation.z=Math.PI-a+(F.inspecting>0?Math.sin(F.inspecting*7)*.4:0);}
-  bob.set(F.target.x,.015+.008*Math.sin(t*2.4)-(F.inspecting>0?.01:0),F.target.z);
-  if(F.flyT>=F.takeAt){bite();return;}
-  if(F.driftLeft<=0){fishShadow.visible=false;toast('La mosca se hundió. Volvé a lanzar.',2000);setState('retrieve');}
+function strip(){
+  const iv=F.flyT-F.lastStrip;F.lastStrip=F.flyT;
+  let q;if(F.strips===0)q='bien';else if(iv<.32)q='rapido';else if(iv>1.6)q='lento';else q='bien';
+  F.strips++;F.rhythm=q;
+  if(q==='bien')F.attr=Math.min(1,F.attr+.2);else if(q==='rapido')F.attr=Math.max(0,F.attr-.2);else F.attr=Math.max(0,F.attr-.05);
+  F.lurch+=.7;noiseHit(.06,{type:'highpass',freq:2500,to:1200,vol:.05});addRipple(F.target.x,F.target.z,.14);
+  if(F.follow<0){if(!F.noFish&&F.attr>.4&&Math.random()<(.2+F.attr*.3)*(F.bubbleBonus?1.5:1)){F.follow=0;F.shadowDir=rand(-1,1);}}
+  else if(q==='rapido'&&Math.random()<.55){spook();}
+  else{F.follow=Math.min(1,F.follow+.2+F.attr*.12);if(F.follow>.5&&Math.random()<(F.follow-.35)*(F.bubbleBonus?1.2:.85))bite();}
 }
-function spook(){fishShadow.visible=false;SFX.lose();toast(S.tips.spook?'Se asustó.':'Lo asustaste: tiraste cuando solo miraba la mosca. Esperá el <b>!</b>.',S.tips.spook?1600:4500);S.tips.spook=1;setState('retrieve');}
+const RHYTHM={'':['Empezá a recoger','#cfdde4'],bien:['Ritmo parejo','#8fdcaa'],rapido:['Muy rápido','#ff8b74'],lento:['Muy lento','#f3d36b']};
+function flyStrip(dt,t){
+  F.flyT+=dt;
+  let dx=PLAYER_POS.x-F.target.x,dz=PLAYER_POS.z-F.target.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  if(F.lurch>0){const m=Math.min(F.lurch,dt*4.2);F.lurch-=m;F.target.x+=dx*m;F.target.z+=dz*m;if(Math.random()<dt*6)addRipple(F.target.x,F.target.z,.08);}
+  const since=F.flyT-F.lastStrip;
+  if(F.strips>0&&since>1.6){F.attr=Math.max(0,F.attr-dt*.3);F.rhythm='lento';}
+  if(F.follow>=0&&since>2.4){F.follow-=dt*.45;if(F.follow<0){F.follow=-1;toast('El pez perdió interés. Seguí recogiendo en ritmo.',2200);}}
+  const sh=F.follow>=0?smooth(0,.25,F.follow)*.8:0;fishShadow.visible=sh>.01;
+  if(sh>.01){const a=Math.atan2(-dz,-dx)+F.shadowDir*1.1+Math.sin(t*1.3)*.2,sd=lerp(3.2,.55,F.follow);
+    fishShadow.material.opacity=sh*.85*(.5+.5*ENV.light);fishShadow.position.set(F.target.x+Math.cos(a)*sd,.03,F.target.z+Math.sin(a)*sd);
+    const p0=fishShadow.position.clone().project(camera),p1=V3(F.target.x,.03,F.target.z).project(camera);const left=p1.x<p0.x;
+    const ang=Math.atan2(p1.y-p0.y,(p1.x-p0.x)*camera.aspect);const tex=shadowTex[left?1:0];if(fishShadow.material.map!==tex){fishShadow.material.map=tex;fishShadow.material.needsUpdate=true;}
+    let rr=left?ang-Math.PI:ang;rr=Math.atan2(Math.sin(rr),Math.cos(rr));fishShadow.material.rotation=rr*.35;
+    F.wake=(F.wake||0)-dt;if(F.wake<=0){F.wake=.45;addRipple(fishShadow.position.x,fishShadow.position.z,.1);}}
+  bob.set(F.target.x,.012+.006*Math.sin(t*2.4)-(F.lurch>0?.015:0),F.target.z);
+  const R=RHYTHM[F.rhythm]||RHYTHM[''];$('#powerFill').style.width=(F.attr*100).toFixed(1)+'%';$('#powerFill').style.background=R[1];$('#zoneTxt').textContent=R[0];$('#zoneTxt').style.color=R[1];
+  if(dl<3.3&&F.lurch<=0){fishShadow.visible=false;toast('Recogiste toda la línea. Volvé a lanzar.',1800);setState('retrieve');}
+}
+function spook(){fishShadow.visible=false;F.follow=-1;F.attr=0;SFX.lose();toast(S.tips.spook?'Se asustó.':'Lo asustaste: recogiste muy rápido. Tirones parejos, sin apurarte.',S.tips.spook?1600:4500);S.tips.spook=1;}
 function applyMode(fly){S.fly=fly;setRodColor();updateModeBtn();updateBaitBtn();refreshHint();save();
   if(fly&&!S.tips.fly){S.tips.fly=1;toast('Pesca con mosca: mantené apretado para hacer falsos lances. Cada ida y vuelta suma línea. Soltá con el marcador en la zona verde.',6500);}}
-function updateModeBtn(){const b=$('#btnMode');b.hidden=!S.flyGear;$('#modeTxt').textContent=S.fly?'Mosca':'Spinning';b.classList.toggle('on',S.fly);b.title=S.fly?'Volver a la caña de spinning (M)':'Cambiar a pesca con mosca (M)';}
+function layoutHint(){const row=document.querySelector('.hud-row.bottom');if(!row)return;const top=row.getBoundingClientRect().top;document.querySelector('.hintbox').style.bottom=Math.max(70,Math.round(innerHeight-top+10))+'px';}
+function updateModeBtn(){const b=$('#btnMode');b.hidden=!S.flyGear;requestAnimationFrame(layoutHint);$('#modeTxt').textContent=S.fly?'Mosca':'Spinning';b.classList.toggle('on',S.fly);b.title=S.fly?'Volver a la caña de spinning (M)':'Cambiar a pesca con mosca (M)';}
 function toggleMode(){if(!S.flyGear||G.mode!=='play'||G.paused||G.sleeping||!['idle','waiting'].includes(F.state)||pendingCard)return;
   if(F.state!=='idle')resetFishing();applyMode(!S.fly);SFX.ui();if(S.tips.fly)toast(S.fly?'Caña de mosca.':'Caña de spinning.',1500);}
 function resetFishing(){$('#marker').hidden=true;fishShadow.visible=false;miniHide();reticle.visible=false;if(G.leap){G.leap.sprite.visible=false;G.leap=null;}setState('idle');input.holding=false;}
@@ -1312,7 +1352,7 @@ function updateFishing(dt){
       const bobY=.02*Math.sin(t*2.1+bob.x)+.012*Math.sin(t*3.3+1);
       if(F.state==='waiting'){
         if(G.paused)break;
-        if(F.isFly){flyDrift(dt,t);break;}
+        if(F.isFly){flyStrip(dt,t);break;}
         F.wait-=dt;F.idleRip-=dt;if(F.idleRip<=0){F.idleRip=rand(2,3.2);addRipple(F.target.x,F.target.z,.22);}
         if(F.nibbles.length&&F.wait<=F.nibbles[0]){F.nibbles.shift();F.dip=.18;SFX.nibble();addRipple(F.target.x,F.target.z,.45);}
         F.dip=Math.max(0,F.dip-dt);
@@ -1616,6 +1656,7 @@ function resize(){
   reflRT.setSize(Math.max(256,Math.round(innerWidth*PR*.5)),Math.max(256,Math.round(innerHeight*PR*.5)));
   const sc=innerHeight*PR*1.07;splMat.uniforms.uScale.value=sc;ffMat.uniforms.uScale.value=sc;
   if(F.state==='reeling')miniLayout();
+  layoutHint();
 }
 addEventListener('resize',resize);
 
@@ -1645,12 +1686,12 @@ function refreshHint(){
       case 'idle':txt=S.fly?(coarse?'Mantené el dedo apretado para hacer falsos lances':'Mantené apretado para hacer falsos lances · Mové el mouse para apuntar'):(coarse?'Mantené el dedo apretado para lanzar':'Mantené apretado para lanzar · Mové el mouse para apuntar');break;
       case 'flycast':txt='Soltá con el marcador en verde para posar la mosca';break;
       case 'charging':txt='Soltá para lanzar';break;
-      case 'waiting':txt=F.isFly?'Mirá el agua · Si el pez solo mira, no tires: esperá el !':coarse?'Esperá la picada · Tocá para recoger':'Esperá la picada · Click para recoger';break;
+      case 'waiting':txt=F.isFly?(coarse?'Tocá en ritmo para recoger a tirones · Con el ! tocá para clavar':'Click o Espacio en ritmo para recoger a tirones · Con el ! clavá'):coarse?'Esperá la picada · Tocá para recoger':'Esperá la picada · Click para recoger';break;
       case 'bite':txt='¡Ahora! Click';break;
       case 'reeling':txt=coarse?'Mantené apretado para subir la zona verde':'Mantené apretado (click o Espacio) para subir la zona verde';break;
     }
   }
-  h.hidden=!txt;h.textContent=txt;pw.hidden=!(F.state==='charging'||F.state==='flycast');$('.power-track').classList.toggle('fly',F.state==='flycast');
+  h.hidden=!txt;h.textContent=txt;pw.hidden=!(F.state==='charging'||F.state==='flycast'||(F.state==='waiting'&&F.isFly));$('.power-track').classList.toggle('fly',F.state==='flycast');
 }
 function updateBaitBtn(){if(S.fly){$('#baitTxt').innerHTML='Mosca seca';return;}const sel=S.baitSel;const n=sel==='nada'?0:S.bait[sel];$('#baitTxt').innerHTML=sel==='nada'?'Sin carnada':`${BAITS[sel].name} <span class="sub">${n}</span>`;}
 function cycleBait(){if(S.fly){toast('Con mosca no se usa carnada: lo que importa es el ritmo del lance.',2600);return;}const opts=['nada','carnada','cebo'].filter(o=>o==='nada'||S.bait[o]>0);let i=opts.indexOf(S.baitSel);S.baitSel=opts[(i+1)%opts.length];updateBaitBtn();SFX.ui();save();
@@ -1722,7 +1763,8 @@ function renderPanel(){
       <h4>Pesca con mosca</h4><ul>
       <li>Comprá el equipo de mosca en la tienda. Algunas especies solo pican con mosca.</li>
       <li>Mantené apretado para hacer falsos lances: cada ida y vuelta suma línea. Soltá cuando el marcador llega a la zona verde y la mosca se posa suave. Si soltás fuera de tiempo, cae de golpe y espanta a los peces. Si seguís de más, la línea se enreda.</li>
-      <li>La mosca flota y deriva. Mirá la sombra: si el pez solo la mira y tirás, se asusta. Esperá el <kbd>!</kbd>.</li>
+      <li>Después recogé a tirones: cada toque acerca la mosca. Con tirones parejos un pez empieza a seguirla (vas a ver su sombra). Si recogés muy rápido se asusta; si parás mucho pierde interés.</li>
+      <li>Cuando la muerde aparece el <kbd>!</kbd>: tocá para clavar. Si la mosca llega al muelle sin picada, volvé a lanzar.</li>
       <li>En la pelea la zona es más chica pero más ágil, el pez sale más rápido y la calidad sube más.</li></ul>
       <h4>Consejos</h4><ul>
       <li>Cada especie tiene su zona, su horario, su estación y su clima. La bitácora te da las pistas.</li>
@@ -1761,7 +1803,7 @@ function press(){
   if(pendingCard){dismissCard();return;}
   if(G.paused)return;
   input.holding=true;
-  switch(F.state){case 'idle':startCharge();break;case 'waiting':if(F.isFly&&F.inspecting>0)spook();else reelIn();break;case 'bite':hook();break;}
+  switch(F.state){case 'idle':startCharge();break;case 'waiting':if(F.isFly)strip();else reelIn();break;case 'bite':hook();break;}
 }
 function release(){input.holding=false;if(F.state==='charging'||F.state==='flycast')releaseCast();}
 function aimFromX(x){if(F.state==='idle'||F.state==='charging'||F.state==='flycast')F.aimT=clamp(-(x/innerWidth-.5)*1.3,-.55,.55);}
@@ -1827,7 +1869,7 @@ function frame(now){
 }
 resize();buildTitle();
 requestAnimationFrame(frame);
-window.__lago={R:renderer,scene,render,updateEnv,S:()=>S,F,M,G,setTime:m=>{S.min=m;},setWeather:w=>{S.weather=w;},setDay:d=>{S.day=d;applySeasonVisuals(season());}};
+window.__lago={A,BIRDS,birdVoice,R:renderer,scene,render,updateEnv,S:()=>S,F,M,G,setTime:m=>{S.min=m;},setWeather:w=>{S.weather=w;},setDay:d=>{S.day=d;applySeasonVisuals(season());}};
 })();
 </script>
 <!--ARTIFACT-END-->
