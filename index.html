@@ -251,7 +251,7 @@ kbd{font:600 11px/1 var(--body);padding:3px 6px;border-radius:6px;background:rgb
   </div>
   <div class="hud-row bottom">
     <nav class="dock" aria-label="Acciones">
-      <button class="btn" id="btnCooler" title="Nevera (N)"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12.5h18M8.5 8V6.2c0-.7.5-1.2 1.2-1.2h4.6c.7 0 1.2.5 1.2 1.2V8"/></svg><span class="lbl">Nevera</span><span class="badge" id="coolerCount">0</span></button>
+      <button class="btn" id="btnCooler" title="Conservadora (N)"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12.5h18M8.5 8V6.2c0-.7.5-1.2 1.2-1.2h4.6c.7 0 1.2.5 1.2 1.2V8"/></svg><span class="lbl">Conservadora</span><span class="badge" id="coolerCount">0</span></button>
       <button class="btn" id="btnShop" title="Tienda (T)"><svg viewBox="0 0 24 24"><path d="M3.5 10h17L19 5H5z"/><path d="M5 10v9.5h14V10M10 19.5V15h4v4.5"/></svg><span class="lbl">Tienda</span></button>
       <button class="btn" id="btnJournal" title="Bitácora (B)"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17.5a3 3 0 0 1 3-3h11"/></svg><span class="lbl">Bitácora</span></button>
       <button class="btn" id="btnMap" title="Mapa (P)"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span class="lbl">Mapa</span></button>
@@ -286,7 +286,7 @@ kbd{font:600 11px/1 var(--body);padding:3px 6px;border-radius:6px;background:rgb
     <div><dt>Valor</dt><dd id="cardVal"></dd></div>
   </dl>
   <p class="extra" id="cardExtra"></p>
-  <button class="btn primary" id="cardOk">Guardar en la nevera <kbd>Espacio</kbd></button>
+  <button class="btn primary" id="cardOk">Guardar en la conservadora <kbd>Espacio</kbd></button>
 </div>
 
 <div class="panel" id="panel" hidden role="dialog" aria-labelledby="panelTitle">
@@ -2039,7 +2039,7 @@ function showCard(res,treasure){
   $('#cardTags').innerHTML=tags.join('');
   $('#cardSize').textContent=res.junk?'—':fmtSize(res.size);
   $('#cardQ').innerHTML=res.junk?'—':qHTML(res.q,true);
-  const fin=SP[res.id]&&SP[res.id].final;$('#cardVal').innerHTML=fin?'Libre':`<span class="price"><span class="coin"></span>${fmtInt(res.price)}</span>`;$('#cardOk').childNodes[0].nodeValue=fin?'Devolverlo al agua ':'Guardar en la nevera ';
+  const fin=SP[res.id]&&SP[res.id].final;$('#cardVal').innerHTML=fin?'Libre':`<span class="price"><span class="coin"></span>${fmtInt(res.price)}</span>`;$('#cardOk').childNodes[0].nodeValue=fin?'Devolverlo al agua ':'Guardar en la conservadora ';
   let extra='';if(treasure){extra='Cofre: '+treasure.label;}
   const xp=res.junk?1:Math.round((3+SP[res.id].diff*.5)*(res.perfect?1.4:1)*(res.fly?1.2:1));
   extra+=(extra?' · ':'')+'+'+xp+' de experiencia';
@@ -2147,7 +2147,7 @@ function miniEnd(ok){
     if(r<.45){const c=Math.round(rand(60,220)*(1+S.level*.1));tr={label:'+'+fmtInt(c)+' monedas',apply(){S.coins+=c;SFX.coin();}};}
     else if(r<.7){tr={label:'5 de lombriz',apply(){S.bait.lombriz+=5;updateBaitBtn();}};}
     else if(r<.87){const bs=BAIT_IDS.filter(b=>b!=='lombriz'&&S.discovered.includes(b));const id=bs.length?pick(bs):'lombriz';tr={label:'3 de '+ITEMS[id].name.toLowerCase(),apply(){S.bait[id]+=3;updateBaitBtn();}};}
-    else tr={label:'una perla del lago (va a la nevera)',apply(){S.cooler.push({id:'perla',size:0,q:0,price:PERLA.price});}};}
+    else tr={label:'una perla del lago (va a la conservadora)',apply(){S.cooler.push({id:'perla',size:0,q:0,price:PERLA.price});}};}
   SFX.catch();startLeap(res,tr);
 }
 
@@ -2311,8 +2311,8 @@ const WTH={any:'Cualquier clima',seco:'Sin lluvia',despejado:'Despejado',lluvia:
 function renderPanel(){
   const T=$('#panelTitle'),Sb=$('#panelSub'),B=$('#panelBody');
   if(panelKind==='cooler'){
-    T.textContent='Nevera';Sb.textContent=S.cooler.length?`${S.cooler.length} ${S.cooler.length===1?'pieza':'piezas'} esperando comprador`:'Vacía';
-    if(!S.cooler.length){B.innerHTML='<p class="empty">La nevera está vacía. Todo lo que pesques queda acá hasta que lo vendas.</p>';return;}
+    T.textContent='Conservadora';Sb.textContent=S.cooler.length?`${S.cooler.length} ${S.cooler.length===1?'pieza':'piezas'} esperando comprador`:'Vacía';
+    if(!S.cooler.length){B.innerHTML='<p class="empty">La conservadora está vacía. Todo lo que pesques queda acá hasta que lo vendas.</p>';return;}
     const groups={};S.cooler.forEach((it,i)=>{const k=it.id+'|'+it.q;(groups[k]=groups[k]||{id:it.id,q:it.q,items:[],total:0}).items.push(i);groups[k].total+=it.price;});
     const gl=Object.values(groups).sort((a,b)=>b.total-a.total);const total=S.cooler.reduce((s,it)=>s+it.price,0);
     B.innerHTML=`<div class="list">${gl.map((g,gi)=>{const info=itemInfo(g.id);const big=Math.max(...g.items.map(i=>S.cooler[i].size));
@@ -2378,15 +2378,15 @@ function renderPanel(){
       <dt><kbd>Mouse</kbd> o <kbd>←</kbd> <kbd>→</kbd></dt><dd>Apuntar a izquierda o derecha.</dd>
       <dt><kbd>Click</kbd> al ver <kbd>!</kbd></dt><dd>Clavar el anzuelo. Si tardás, el pez se va.</dd>
       <dt><kbd>Mantener</kbd> durante la pelea</dt><dd>Sube la zona verde; al soltar, baja. Mantené al pez adentro hasta llenar el medidor.</dd>
-      <dt><kbd>N</kbd> <kbd>T</kbd> <kbd>B</kbd> <kbd>P</kbd></dt><dd>Nevera, tienda, bitácora y mapa.</dd>
+      <dt><kbd>N</kbd> <kbd>T</kbd> <kbd>B</kbd> <kbd>P</kbd></dt><dd>Conservadora, tienda, bitácora y mapa.</dd>
       <dt><kbd>C</kbd> <kbd>M</kbd></dt><dd>Cambiar carnada y cambiar entre spinning y mosca.</dd></dl>
       <h4>Joystick y control de la tele</h4><dl>
       <dt><kbd>A</kbd></dt><dd>Lo mismo que mantener click: lanzar, clavar y pelear. En los menús, elegir.</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd> o palanca</dt><dd>Apuntar. En los menús, moverse entre opciones.</dd>
       <dt><kbd>B</kbd></dt><dd>Cerrar el menú.</dd>
-      <dt><kbd>X</kbd> <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd></dt><dd>Nevera, tienda, bitácora y mapa.</dd>
+      <dt><kbd>X</kbd> <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd></dt><dd>Conservadora, tienda, bitácora y mapa.</dd>
       <dt><kbd>LT</kbd>/<kbd>RT</kbd> · <kbd>Back</kbd> · <kbd>Start</kbd></dt><dd>Cambiar carnada · spinning o mosca · cómo se juega.</dd>
-      <dt>Control remoto</dt><dd>OK lanza y pelea (mantenelo apretado), las flechas apuntan, Volver cierra. Botones de colores: rojo nevera, verde tienda, amarillo bitácora, azul mapa.</dd></dl>
+      <dt>Control remoto</dt><dd>OK lanza y pelea (mantenelo apretado), las flechas apuntan, Volver cierra. Botones de colores: rojo conservadora, verde tienda, amarillo bitácora, azul mapa.</dd></dl>
       <h4>Lugares, equipo y carnadas</h4><ul>
       <li>Subiendo de nivel abrís nuevos lugares en el mapa. El pasaje se paga una sola vez.</li>
       <li>Cada lugar tiene sus peces y te hace descubrir equipo o carnadas nuevas. Con eso, al volver a los lugares anteriores, aparecen peces que antes no podías pescar.</li>

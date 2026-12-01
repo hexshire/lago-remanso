@@ -9,7 +9,7 @@ Juego de pesca en 3D por la Argentina. Empezás en un muelle del Lago Traful y, 
 1. **Lanzá:** mantené apretado (click o Espacio) para cargar el lance y soltá. Con el mouse apuntás. Cuanto más lejos tirás, más profundo es el agua y más raros son los peces.
 2. **Clavá el anzuelo:** cuando aparece el **!**, hacé click enseguida. Si tardás, el pez se va.
 3. **Peleá:** mantené apretado para subir la zona verde y soltá para que baje. Mantené al pez adentro hasta llenar el medidor. Si nunca sale de la zona, la pesca es **perfecta** y sube la calidad.
-4. **Vendé y mejorá:** lo que pescás va a la nevera. Vendelo y comprá cañas, equipo y carnadas.
+4. **Vendé y mejorá:** lo que pescás va a la conservadora. Vendelo y comprá cañas, equipo y carnadas.
 5. **Viajá:** en el mapa ves qué lugares se abren con tu nivel. El pasaje se paga una sola vez y llegás a la mañana siguiente.
 
 ### Lugares, equipo y bestiario
@@ -36,7 +36,7 @@ Con lo que descubrís en cada lugar podés volver a los anteriores y pescar espe
 | Mantener click o Espacio | Cargar el lance / subir la zona verde / falsos lances |
 | Mouse o ← → | Apuntar |
 | Click o Espacio | Clavar el anzuelo, recoger a tirones |
-| N / T / B / P | Nevera, tienda, bitácora y mapa |
+| N / T / B / P | Conservadora, tienda, bitácora y mapa |
 | C | Cambiar carnada |
 | M | Cambiar entre spinning y mosca |
 | H | Cómo se juega |
