@@ -186,6 +186,10 @@ kbd{font:600 11px/1 var(--body);padding:3px 6px;border-radius:6px;background:rgb
 .jcard .lock{color:#ffb4a4}.item.lock{opacity:.6}
 #fade p .btn{font-size:15px;padding:12px 20px}
 @media (max-width:700px){.mapwrap{grid-template-columns:1fr}.map{max-height:52vh;margin:0 auto}}
+/* Tele: interfaz más grande para verla desde el sillón */
+.tv #hud,.tv .hintbox,.tv #toasts,.tv .card,.tv .panel,.tv .title-inner{zoom:1.35}
+.pad #panel :focus{outline:3px solid var(--amber);outline-offset:3px}
+.pad #panel .pin:focus .dot{stroke:var(--amber);stroke-width:3}
 /* Portada */
 .title{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;
@@ -634,7 +638,11 @@ const canvas=$('#gl');
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }
 catch(e){ $('#bootErr').hidden=false; $('#bootErr p').textContent='Tu navegador no pudo iniciar WebGL. Probá con otro navegador o activá la aceleración por hardware.'; return; }
-let PR=Math.min(window.devicePixelRatio||1,innerWidth<820?1.5:2);
+// Calidad: en teles (y si el equipo no da abasto) baja el reflejo, las sombras y la vegetación
+const IS_TV=/SMART-TV|SmartTV|Tizen|Web0S|webOS|HbbTV|NetCast/i.test(navigator.userAgent);
+const Q={rt:.5,veg:1,prMax:2,low:false};
+if(IS_TV){Q.low=true;Q.rt=.33;Q.veg=.55;Q.prMax=1;if(innerWidth>=1500)document.documentElement.classList.add('tv');}
+let PR=Math.min(window.devicePixelRatio||1,innerWidth<820?1.5:2,Q.prMax);
 renderer.setPixelRatio(PR);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -739,7 +747,7 @@ sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
    ============================================================ */
 const hemi=new THREE.HemisphereLight(0xffffff,0x444444,.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.6);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.castShadow=true;sun.shadow.mapSize.set(Q.low?1024:2048,Q.low?1024:2048);
 Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:220});
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 scene.add(sun);scene.add(sun.target);
@@ -983,8 +991,8 @@ function blocked(x,z){
   for(const b of WORLD.avoid){if(Math.hypot(x-b[0],z-b[1])<b[2])return true;}
   const dx=x-PLAYER_POS.x,dz=z-PLAYER_POS.z;return Math.abs(dx)<10&&dz>-4&&dz<16;
 }
-function scatter(spec,A,R){const out=[];let tries=0;
-  while(out.length<spec.n&&tries<spec.n*120){tries++;const x=lerp(A[0],A[1],R()),z=lerp(A[2],A[3],R());const e=lakeE(x,z);if(e<spec.eMin||e>spec.eMax)continue;
+function scatter(spec,A,R){const out=[];let tries=0;const N=Math.round(spec.n*Q.veg);
+  while(out.length<N&&tries<N*120){tries++;const x=lerp(A[0],A[1],R()),z=lerp(A[2],A[3],R());const e=lakeE(x,z);if(e<spec.eMin||e>spec.eMax)continue;
     const h=terrainH(x,z);if(h<(spec.hMin===undefined?.05:spec.hMin)||h>(spec.hMax===undefined?30:spec.hMax))continue;
     if(Math.abs(terrainH(x+1.2,z)-h)+Math.abs(terrainH(x,z+1.2)-h)>(spec.slope||1.3))continue;
     if(blocked(x,z))continue;
@@ -2234,10 +2242,12 @@ function render(){
   waterMat.uniforms.uCam.value.copy(camera.position);
   renderer.render(scene,camera);
 }
+function lowQuality(){if(Q.low)return;Q.low=true;Q.rt=.33;Q.veg=.55;Q.prMax=1;
+  sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}resize();if(WORLD.loc)buildWorld(WORLD.loc);}
 function resize(){
-  PR=Math.min(window.devicePixelRatio||1,innerWidth<820?1.5:2);renderer.setPixelRatio(PR);
+  PR=Math.min(window.devicePixelRatio||1,innerWidth<820?1.5:2,Q.prMax);renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.7?62:camera.aspect<1.1?56:50;camera.updateProjectionMatrix();
-  reflRT.setSize(Math.max(256,Math.round(innerWidth*PR*.5)),Math.max(256,Math.round(innerHeight*PR*.5)));
+  reflRT.setSize(Math.max(256,Math.round(innerWidth*PR*Q.rt)),Math.max(256,Math.round(innerHeight*PR*Q.rt)));
   const sc=innerHeight*PR*1.07;splMat.uniforms.uScale.value=sc;ffMat.uniforms.uScale.value=sc;
   if(F.state==='reeling')miniLayout();
   layoutHint();
@@ -2275,6 +2285,8 @@ function refreshHint(){
       case 'reeling':txt=coarse?'Mantené apretado para subir la zona verde':'Mantené apretado (click o Espacio) para subir la zona verde';break;
     }
   }
+  if(txt&&input.pad){const ph={idle:S.fly?'Mantené A para los falsos lances · ← → apunta':'Mantené A para lanzar · ← → apunta',flycast:'Soltá A con el marcador en verde',charging:'Soltá A para lanzar',
+    waiting:F.isFly?(F.river?'Mirá la mosca derivar · A recoge · Si el pez solo mira, no toques':'A en ritmo para recoger a tirones · Con el ! clavá con A'):'Esperá la picada · A recoge',bite:'¡Ahora! A',reeling:'Mantené A para subir la zona verde'}[F.state];if(ph)txt=ph;}
   h.hidden=!txt;h.textContent=txt;pw.hidden=!(F.state==='charging'||F.state==='flycast'||(F.state==='waiting'&&F.isFly&&!F.river));$('.power-track').classList.toggle('fly',F.state==='flycast');
 }
 function updateBaitBtn(){$('#btnBait').hidden=S.fly;requestAnimationFrame(layoutHint);if(S.fly)return;const sel=S.baitSel;$('#baitTxt').innerHTML=sel==='nada'?'Sin carnada':`${ITEMS[sel].name} <span class="sub">${S.bait[sel]}</span>`;}
@@ -2289,7 +2301,7 @@ function openPanel(kind){
   if(!canOpenPanel())return;
   if(F.state!=='idle')resetFishing();
   if(kind==='map')mapSel=null;if(kind==='journal')journalTab=null;
-  panelKind=kind;G.paused=true;$('#panel').hidden=false;$('#panel').classList.toggle('wide',kind==='map');renderPanel();SFX.ui();refreshHint();
+  panelKind=kind;G.paused=true;$('#panel').hidden=false;$('#panel').classList.toggle('wide',kind==='map');renderPanel();SFX.ui();refreshHint();keepPadFocus();
 }
 function closePanel(){if(!panelKind)return;panelKind=null;G.paused=false;$('#panel').hidden=true;refreshHint();canvas.focus({preventScroll:true});}
 const KIND_NAME={lago:'Lago',laguna:'Laguna',mar:'Mar',rio:'Río'};
@@ -2326,7 +2338,7 @@ function renderPanel(){
     B.innerHTML=`<h4>Cañas de spinning</h4><div class="grid">${rods}</div><h4>Mosca</h4><div class="grid">${['mosca','streamer','spey'].map(gearCard).join('')}</div>
       <h4>Equipo</h4><div class="grid">${['flote','fondo','acero','pesado'].map(gearCard).join('')}</div><h4>Carnadas</h4><div class="grid">${BAIT_IDS.map(baitCard).join('')}</div>
       <h4>Accesorio (uno a la vez)</h4><div class="grid">${accs}</div>`;
-    const buy=(price,fn)=>{if(S.coins<price)return;S.coins-=price;fn();SFX.coin();save();updateHUD(true);renderPanel();};
+    const buy=(price,fn)=>{if(S.coins<price)return;S.coins-=price;fn();SFX.coin();save();updateHUD(true);renderPanel();keepPadFocus();};
     B.querySelectorAll('[data-buyrod]').forEach(b=>b.onclick=()=>{const r=RODS.find(x=>x.id===b.dataset.buyrod);buy(r.price,()=>{S.rods.push(r.id);S.rod=r.id;applyMode(false);toast(`Estrenás la <b>${r.name.toLowerCase()}</b>.`);});});
     B.querySelectorAll('[data-rod]').forEach(b=>b.onclick=()=>{S.rod=b.dataset.rod;applyMode(false);renderPanel();SFX.ui();});
     B.querySelectorAll('[data-buygear]').forEach(b=>b.onclick=()=>{const id=b.dataset.buygear;buy(ITEMS[id].price,()=>{S.gear.push(id);if(id==='mosca')applyMode(true);else toast(`Ya tenés <b>${ITEMS[id].name.toLowerCase()}</b>. Mirá la bitácora: ahora hay peces nuevos a tu alcance.`,4200);});});
@@ -2357,7 +2369,7 @@ function renderPanel(){
     T.textContent='Mapa de pesca';Sb.textContent=`${open} de 6 lugares abiertos · ${S.seals.length} ${S.seals.length===1?'sello':'sellos'}`;
     const sel=(mapSel&&spotState(mapSel)!=='hidden')?mapSel:S.loc;
     B.innerHTML=`<div class="mapwrap">${mapSVG(sel)}<aside class="mapinfo">${mapInfo(sel)}</aside></div>${remansoOpen()?'':'<p class="maphint">Dicen que hay un lago que no figura en ningún mapa. Conseguí el sello de cada lugar.</p>'}`;
-    B.querySelectorAll('.pin').forEach(p=>{const go=()=>{mapSel=p.dataset.spot;renderPanel();SFX.ui();};p.onclick=go;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}};});
+    B.querySelectorAll('.pin').forEach(p=>{const go=()=>{mapSel=p.dataset.spot;renderPanel();SFX.ui();if(input.pad){const q=document.querySelector('.pin[data-spot="'+mapSel+'"]');q&&q.focus();}};p.onclick=go;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}};});
     const mg=$('#mapGo');if(mg)mg.onclick=()=>mapAction(sel);
   }else if(panelKind==='help'){
     T.textContent='Cómo se juega';Sb.textContent='Lanzá, esperá la picada y ganale al pez en la barra.';
@@ -2368,6 +2380,13 @@ function renderPanel(){
       <dt><kbd>Mantener</kbd> durante la pelea</dt><dd>Sube la zona verde; al soltar, baja. Mantené al pez adentro hasta llenar el medidor.</dd>
       <dt><kbd>N</kbd> <kbd>T</kbd> <kbd>B</kbd> <kbd>P</kbd></dt><dd>Nevera, tienda, bitácora y mapa.</dd>
       <dt><kbd>C</kbd> <kbd>M</kbd></dt><dd>Cambiar carnada y cambiar entre spinning y mosca.</dd></dl>
+      <h4>Joystick y control de la tele</h4><dl>
+      <dt><kbd>A</kbd></dt><dd>Lo mismo que mantener click: lanzar, clavar y pelear. En los menús, elegir.</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd> o palanca</dt><dd>Apuntar. En los menús, moverse entre opciones.</dd>
+      <dt><kbd>B</kbd></dt><dd>Cerrar el menú.</dd>
+      <dt><kbd>X</kbd> <kbd>Y</kbd> <kbd>LB</kbd> <kbd>RB</kbd></dt><dd>Nevera, tienda, bitácora y mapa.</dd>
+      <dt><kbd>LT</kbd>/<kbd>RT</kbd> · <kbd>Back</kbd> · <kbd>Start</kbd></dt><dd>Cambiar carnada · spinning o mosca · cómo se juega.</dd>
+      <dt>Control remoto</dt><dd>OK lanza y pelea (mantenelo apretado), las flechas apuntan, Volver cierra. Botones de colores: rojo nevera, verde tienda, amarillo bitácora, azul mapa.</dd></dl>
       <h4>Lugares, equipo y carnadas</h4><ul>
       <li>Subiendo de nivel abrís nuevos lugares en el mapa. El pasaje se paga una sola vez.</li>
       <li>Cada lugar tiene sus peces y te hace descubrir equipo o carnadas nuevas. Con eso, al volver a los lugares anteriores, aparecen peces que antes no podías pescar.</li>
@@ -2385,6 +2404,7 @@ function renderPanel(){
       <li>Cada estación dura ${DAYS_PER_SEASON} días. A las 02:00 te dormís solo.</li></ul></div>`;
   }
 }
+function keepPadFocus(){if(input.pad&&panelKind)requestAnimationFrame(()=>{if(!$('#panel').contains(document.activeElement)){const els=padFocusables();(els[1]||els[0])&&(els[1]||els[0]).focus();}});}
 function sell(idxs){if(!idxs.length)return;const set=new Set(idxs);let total=0;S.cooler=S.cooler.filter((it,i)=>{if(set.has(i)){total+=it.price;return false;}return true;});
   S.coins+=total;S.stats.earned+=total;SFX.coin();save();updateHUD(true);renderPanel();toast(`Vendiste por <b>${fmtInt(total)}</b> monedas.`,2200);}
 
@@ -2508,6 +2528,9 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 $('#card').addEventListener('pointerdown',e=>{e.stopPropagation();dismissCard();});
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;
+  const kc=e.keyCode;
+  if(kc===10009||e.key==='GoBack'){if(panelKind){e.preventDefault();closePanel();}else if(pendingCard){e.preventDefault();dismissCard();}return;}
+  if(kc>=403&&kc<=406&&G.mode==='play'){e.preventDefault();openPanel(['cooler','shop','journal','map'][kc-403]);return;}
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)press(false);return;}
   if(e.code==='Escape'){if(panelKind)closePanel();return;}
   if(G.mode!=='play')return;
@@ -2546,10 +2569,44 @@ function buildTitle(){
   buildWorld(S.loc);setRodColor();G.snapCam=true;updateEnv(0,true);
 }
 
+/* ---------- joystick ---------- */
+const GP={prev:[],seen:false,navT:0};
+function padFocusables(){return [...$('#panel').querySelectorAll('button:not([disabled]),.pin,.tab')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;});}
+function moveFocus(dir){const els=padFocusables();if(!els.length)return;const cur=document.activeElement;if(!els.includes(cur)){els[0].focus();return;}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const el of els){if(el===cur)continue;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+    const along=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,across=(dir==='left'||dir==='right')?Math.abs(dy):Math.abs(dx);
+    if(along<=4)continue;const sc=along+across*2.2;if(sc<bs){bs=sc;best=el;}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest'});}}
+function padClick(el){if(!el||el===document.body)return;if(typeof el.click==='function')el.click();else el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+function pollGamepad(dt){
+  const pads=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of pads)if(p&&p.connected){gp=p;break;}
+  if(!gp){if(input.pad&&GP.seen){input.pad=false;GP.seen=false;refreshHint();}return;}
+  const now=[];for(let i=0;i<17;i++)now[i]=!!(gp.buttons[i]&&gp.buttons[i].pressed);const was=GP.prev,dn=i=>now[i]&&!was[i],upb=i=>!now[i]&&was[i];GP.prev=now;
+  const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+  if(!GP.seen){GP.seen=true;input.pad=true;document.documentElement.classList.add('pad');refreshHint();if(G.mode==='play')toast('Joystick conectado. A lanza y pelea, ← → apunta, B cierra. Los demás botones, en Cómo se juega.',5000);}
+  if(G.mode==='title'){if(dn(0)||dn(9))padClick($('#tContinue')||$('#tStart'));return;}
+  const fin=$('#endOk');if(fin&&$('#fade').classList.contains('on')){if(dn(0))padClick(fin);return;}
+  if(panelKind){
+    GP.navT-=dt;let dir=dn(12)?'up':dn(13)?'down':dn(14)?'left':dn(15)?'right':null;
+    if(!dir&&GP.navT<=0&&(Math.abs(ax)>.6||Math.abs(ay)>.6)){dir=Math.abs(ax)>Math.abs(ay)?(ax<0?'left':'right'):(ay<0?'up':'down');GP.navT=.24;}
+    if(Math.abs(ax)<.3&&Math.abs(ay)<.3)GP.navT=0;
+    if(dir)moveFocus(dir);if(dn(0))padClick(document.activeElement);if(dn(1))closePanel();
+    if(dn(2))openPanel('cooler');else if(dn(3))openPanel('shop');else if(dn(4))openPanel('journal');else if(dn(5))openPanel('map');else if(dn(9))openPanel('help');
+    return;}
+  if(dn(0))press(false);if(upb(0))release();
+  const dl=(now[14]?-1:0)+(now[15]?1:0)+(Math.abs(ax)>.22?ax:0);
+  if(dl&&(F.state==='idle'||F.state==='charging'||F.state==='flycast'))F.aimT=clamp(F.aimT-dl*dt*.9,-.55,.55);
+  if(dn(2))openPanel('cooler');else if(dn(3))openPanel('shop');else if(dn(4))openPanel('journal');else if(dn(5))openPanel('map');else if(dn(9))openPanel('help');
+  if(dn(8))toggleMode();if(dn(6)||dn(7))cycleBait();if(dn(1)&&pendingCard)dismissCard();
+}
+const PERF={n:0,sum:0};
 let last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=Math.min(G.dtMax,(now-last)/1000);last=now;U.time.value+=dt;
+  const raw=now-last,dt=Math.min(G.dtMax,raw/1000);last=now;U.time.value+=dt;
+  if(G.mode==='play'&&!Q.low&&PERF.n<240&&raw>20&&raw<200){PERF.n++;PERF.sum+=raw;if(PERF.n===240&&PERF.sum/PERF.n>38){lowQuality();toast('Bajé la calidad gráfica para que ande más fluido.',3000);}}
+  pollGamepad(dt);
   if(G.mode==='play'&&!G.paused&&!G.sleeping&&!pendingCard){
     S.min+=dt/.65;
     if(S.min>=1560){S.min=1560;sleep(true);}
@@ -2566,7 +2623,7 @@ function frame(now){
 }
 resize();buildTitle();
 requestAnimationFrame(frame);
-window.__lago={pickCatch,showCard,dismissCard,WORLD,SPOTS,buildWorld,travel,go:id=>{S.loc=id;buildWorld(id);G.snapCam=true;updateEnv(0,true);updateHUD(true);},A,BIRDS,birdVoice,R:renderer,scene,render,updateEnv,S:()=>S,F,M,G,setTime:m=>{S.min=m;},setWeather:w=>{S.weather=w;},setDay:d=>{S.day=d;applySeasonVisuals(season());}};
+window.__lago={Q,IS_TV,GP,pollGamepad,input,pickCatch,showCard,dismissCard,WORLD,SPOTS,buildWorld,travel,go:id=>{S.loc=id;buildWorld(id);G.snapCam=true;updateEnv(0,true);updateHUD(true);},A,BIRDS,birdVoice,R:renderer,scene,render,updateEnv,S:()=>S,F,M,G,setTime:m=>{S.min=m;},setWeather:w=>{S.weather=w;},setDay:d=>{S.day=d;applySeasonVisuals(season());}};
 })();
 </script>
 <!--ARTIFACT-END-->
