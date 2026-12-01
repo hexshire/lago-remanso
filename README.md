@@ -1,56 +1,62 @@
 # Lago Remanso
 
-Juego de pesca tranquilo en un lago de montaña en 3D. Lanzás desde el muelle, esperás la picada y le ganás al pez en una barra donde tenés que mantenerlo dentro de tu zona. El lago cambia con la hora, el clima y las estaciones, y cada especie tiene su momento.
+Juego de pesca en 3D por la Argentina. Empezás en un muelle del Lago Traful y, a medida que subís de nivel, abrís nuevos lugares en el mapa: una laguna pampeana, la escollera de Mar del Plata, los esteros del Iberá, el río Chimehuín frente al volcán Lanín y el Río Grande en Tierra del Fuego. Cada lugar tiene su escena, sus peces y su leyenda. Y dicen que hay un lago que no figura en ningún mapa.
 
 **Jugar:** https://hexshire.github.io/lago-remanso/
 
 ## Cómo se juega
 
-1. **Lanzá:** mantené apretado (click o Espacio) para cargar el lance y soltá. Con el mouse apuntás a izquierda o derecha. Cuanto más lejos tirás, más profundo es el agua y más raros son los peces.
-2. **Clavá el anzuelo:** cuando aparece el **!** sobre la boya, hacé click enseguida. Si tardás, el pez se va.
+1. **Lanzá:** mantené apretado (click o Espacio) para cargar el lance y soltá. Con el mouse apuntás. Cuanto más lejos tirás, más profundo es el agua y más raros son los peces.
+2. **Clavá el anzuelo:** cuando aparece el **!**, hacé click enseguida. Si tardás, el pez se va.
 3. **Peleá:** mantené apretado para subir la zona verde y soltá para que baje. Mantené al pez adentro hasta llenar el medidor. Si nunca sale de la zona, la pesca es **perfecta** y sube la calidad.
-4. **Vendé y mejorá:** lo que pescás va a la nevera. Vendelo y comprá cañas, accesorios y carnada en la tienda.
+4. **Vendé y mejorá:** lo que pescás va a la nevera. Vendelo y comprá cañas, equipo y carnadas.
+5. **Viajá:** en el mapa ves qué lugares se abren con tu nivel. El pasaje se paga una sola vez y llegás a la mañana siguiente.
+
+### Lugares, equipo y bestiario
+
+| Lugar | Qué se descubre ahí |
+|---|---|
+| Lago Traful (Neuquén) | Lombriz y equipo de mosca |
+| Laguna de Chascomús (Buenos Aires) | Línea de flote y mojarra viva |
+| Mar del Plata (Buenos Aires) | Línea de fondo y calamar |
+| Esteros del Iberá (Corrientes) | Cable de acero, equipo pesado y morena viva |
+| Río Chimehuín (Neuquén) | Caja de streamers |
+| Río Grande (Tierra del Fuego) | Caña spey |
+
+Con lo que descubrís en cada lugar podés volver a los anteriores y pescar especies que antes no picaban: el pejerrey necesita línea de flote, la tararira corta la línea común si no tenés cable de acero, el salmón encerrado del Traful solo persigue streamers. La **bitácora** tiene una pestaña por lugar y te dice qué te falta para cada especie. Si completás un lugar, ganás su **sello**.
 
 ### Pesca con mosca
 
-Con el equipo de mosca de la tienda (después cambiás de caña con la tecla M):
-
-1. **Falsos lances:** mantené apretado y la caña va y viene; cada ida y vuelta suma línea. Soltá cuando el marcador llega a la zona verde y la mosca se posa suave. Si soltás fuera de tiempo, cae de golpe y espanta a los peces. Si seguís de más, la línea se enreda.
-2. **Recogé a tirones:** cada toque (click o Espacio) es un tirón que acerca la mosca. Con tirones parejos, ni muy rápidos ni muy lentos, un pez empieza a seguirla y ves su sombra detrás. Si recogés muy rápido se asusta; si parás mucho pierde interés. Si la mosca llega al muelle sin picada, volvés a lanzar.
-3. **Clavá:** cuando la muerde aparece el **!**; el siguiente toque clava el anzuelo.
-4. **Pelea:** la zona es más chica pero más ágil, el pez sale más rápido y la calidad sube más.
-
-Tres especies solo pican con mosca: el tímalo, la trucha marrón y la trucha dorada.
+1. **Falsos lances:** mantené apretado y la caña va y viene; cada ida y vuelta suma línea. Soltá con el marcador en la zona verde y la mosca se posa suave. Si soltás fuera de tiempo, cae de golpe y espanta a los peces.
+2. **En lagos, lagunas y el mar:** recogé a tirones parejos. Un pez empieza a seguir la mosca y ves su sombra. Si apurás se asusta; si parás mucho pierde interés.
+3. **En los ríos:** la mosca deriva con la corriente. Si el pez solo la mira y tirás, se asusta. Esperá el **!**.
 
 | Control | Qué hace |
 |---|---|
-| Mantener click o Espacio | Cargar el lance / subir la zona verde |
+| Mantener click o Espacio | Cargar el lance / subir la zona verde / falsos lances |
 | Mouse o ← → | Apuntar |
-| Click o Espacio con el **!** | Clavar el anzuelo |
-| N / T / B | Nevera, tienda y bitácora |
+| Click o Espacio | Clavar el anzuelo, recoger a tirones |
+| N / T / B / P | Nevera, tienda, bitácora y mapa |
 | C | Cambiar carnada |
 | M | Cambiar entre spinning y mosca |
 | H | Cómo se juega |
 | Esc | Cerrar el panel |
 
-En celular, mantené el dedo apretado sobre el lago.
+En celular, mantené el dedo apretado sobre el agua.
 
 ## Qué tiene
 
-- **Lago en 3D** con reflejo real del cielo, los árboles y las montañas, ondas que se mueven, sombras y espuma en la orilla.
-- **Ciclo de día y noche** de las 06:00 a las 02:00: amanecer, atardecer, estrellas, luna, el farol del muelle y la cabaña con la luz encendida.
-- **Clima:** despejado, nublado y lluvia con gotas sobre el agua. En invierno nieva.
-- **Cuatro estaciones** de cinco días cada una, que cambian el paisaje: flores en primavera, hojas naranjas en otoño, nieve y árboles pelados en invierno.
-- **21 especies** con su zona (orilla, aguas medias, aguas profundas), su horario, su estación y su clima, más alguna bota vieja o una botella con nota. Algunas brillan de noche y hay una leyenda que solo pica con lluvia y a pescadores de nivel 6.
-- **Minijuego de pesca** con cinco formas de moverse según el pez (calmo, mixto, nervioso, de fondo y de superficie), cofres con premios y calidad común, fina o excelente.
-- **Pesca con mosca:** falsos lances con ritmo, recogida a tirones, peces que siguen la mosca y especies propias.
-- **Progreso:** cuatro cañas que llegan más lejos y agrandan la zona, equipo de mosca, accesorios (cascabel, boya de corcho, imán de tesoros, anzuelo afilado), dos carnadas, niveles del 1 al 10 y una bitácora con pistas de cada especie.
-- **Sonido sintetizado:** agua, lluvia, grillos, una música suave que se arma sola y pájaros con ocho cantos distintos que suenan de un lado u otro: coro al amanecer, menos al mediodía, casi nada en invierno o con lluvia, y una lechuza de noche.
+- **Siete lugares** con escena propia: lago de montaña con bosque, laguna pampeana con juncales y eucaliptos, mar con oleaje, escollera, faro y ciudad, río ancho color té con palmeras, camalotes y carpinchos, río de montaña con álamos y el volcán Lanín, y la estepa fueguina con estancia, molino y ovejas.
+- **Agua en 3D** con reflejo real, corriente en los ríos, oleaje en el mar, espuma en las orillas y gotas de lluvia.
+- **Ciclo de día y noche**, clima propio de cada lugar y **cuatro estaciones** de cinco días.
+- **Más de cincuenta especies**, la mayoría reales, cada una con su lugar, su zona, su horario, su estación, su clima y lo que hace falta para pescarla. Cada lugar tiene una leyenda.
+- **Minijuego de pesca** con cinco formas de moverse según el pez, cofres y calidad común, fina o excelente.
+- **Sonido sintetizado** de cada lugar: gaviotas y olas en Mar del Plata, teros y benteveos en la laguna, chajás y ranas en el Iberá, caiquenes y viento en Tierra del Fuego.
 - La partida se guarda sola en el navegador.
 
 ## Técnica
 
-Todo está en un solo `index.html` con [Three.js](https://threejs.org/) r128. El terreno, los árboles, los peces y los sonidos se generan por código: no hay imágenes ni audios externos. El agua usa un render del reflejo a una textura con un plano de recorte oblicuo, y un mapa de profundidad para el color de la orilla.
+Todo está en un solo `index.html` con [Three.js](https://threejs.org/) r128. El terreno, la vegetación, los peces y los sonidos se generan por código: no hay imágenes ni audios externos. Cada lugar arma y desarma su propio mundo al viajar. El agua usa un render del reflejo a una textura con un plano de recorte oblicuo y un mapa de profundidad para la orilla.
 
 Para jugarlo local, abrí `index.html` en el navegador (necesita internet para cargar Three.js y las fuentes).
 
